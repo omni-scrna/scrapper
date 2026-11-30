@@ -34,9 +34,14 @@ args <- parse_args_outputs(p)                    # argparser, minus --output id=
 
 # logging
 cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
+
 cat(sprintf("LOG: command line args\n----------------------------------\n"))
 for (i in 1:length(args)) {
+  if(names(args)[i]=="outputs") next
   cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
+}
+for (i in 1:length(args$outputs)) {
+  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
 }
 cat(sprintf("----------------------------------\n"))
 
@@ -79,8 +84,6 @@ run_pca <- function(X, args) {
 
 
 main <- function() {
-  dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
-
   m <- TENxMatrix(args$normalized_selected_h5, group = "matrix")
   # Coerce straight from the DelayedArray to the target representation, so peak
   # memory reflects the format under test rather than a sparse copy plus a
@@ -98,12 +101,12 @@ main <- function() {
     nrow(res$embedding), ncol(res$embedding),
     nrow(res$loadings),  ncol(res$loadings)))
 
-  out_embeddings_tsv <- output_path(args, "embedding_tsv", "_embedding.tsv")
+  out_embeddings_tsv <- args$outputs[["embedding_tsv"]]
   fwrite(data.frame(cell_id = rownames(res$embedding), res$embedding), out_embeddings_tsv,
     sep = "\t", quote = FALSE, row.names = FALSE)
   cat(sprintf("  wrote: %s\n", out_embeddings_tsv))
 
-  out_loadings_tsv <- output_path(args, "loadings_tsv", "_loadings.tsv")
+  out_loadings_tsv <- args$outputs[["loadings_tsv"]]
   fwrite(data.frame(gene = rownames(res$loadings), res$loadings), out_loadings_tsv,
     sep = "\t", quote = FALSE, row.names = FALSE)
   cat(sprintf("  wrote: %s\n", out_loadings_tsv))

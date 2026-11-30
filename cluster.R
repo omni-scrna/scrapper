@@ -22,16 +22,19 @@ args <- parse_args_outputs(p)                      # argparser, minus --output i
 
 # logging
 cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
+
 cat(sprintf("LOG: command line args\n----------------------------------\n"))
 for (i in 1:length(args)) {
+  if(names(args)[i]=="outputs") next
   cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
+}
+for (i in 1:length(args$outputs)) {
+  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
 }
 cat(sprintf("----------------------------------\n"))
 
-
 # Reproducibility
 set.seed(args$random_seed)
-
 
 # Load neighbors graph
 neighbors <- read_neighbors(args$neighbors_h5, group = "connectivities")
@@ -96,7 +99,7 @@ cat("\n")
 
 
 # Save cluster matrix as .tsv
-output_file <- output_path(args, "clusters_tsv", "_clusters.tsv")
+output_file <- args$outputs[["clusters_tsv"]]
 
 cat("Writing output to:\n")
 cat(output_file, "\n\n")

@@ -25,14 +25,18 @@ args <- parse_args_outputs(p)                      # argparser, minus --output i
 
 # logging
 cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
+
 cat(sprintf("LOG: command line args\n----------------------------------\n"))
-for (i in 1:length(args))
+for (i in 1:length(args)) {
+  if(names(args)[i]=="outputs") next
   cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
+}
+for (i in 1:length(args$outputs)) {
+  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
+}
 cat(sprintf("----------------------------------\n"))
 
 # TODO: throw error when args are not right
-
-dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
 
 # read cellids to subset on
 cellids <- readLines(gzfile(args$filtered_cellids))
@@ -52,7 +56,8 @@ sce <- sce[featureids,cellids]
 cnts <- counts(sce)
 d <- normalizeCounts(cnts, centerSizeFactors(colSums(cnts)))
 
-output_file <- output_path(args, "normalized_h5", "_normalized.h5")
+output_file <- args$outputs[["normalized_h5"]]
+
 # level=0: no gzip. Left at the default NULL, writeTENxMatrix uses
 # getHDF5DumpCompressionLevel() == 6, paid on every write here and again on
 # every read downstream. These are pipeline intermediates, not artifacts to
