@@ -38,7 +38,7 @@ sce <- read_counts(args$rawdata_h5ad, args$backend)
 
 # read input H5AD
 props <- read_yaml(args$properties_info)
-obkit::print_message(sprintf("propertiess: \n%s\n", paste0(capture.output(print(props)),collapse="\n")))
+obkit::print_message(sprintf("propertiess: \n%s", paste0(capture.output(print(props)),collapse="\n")))
 if(!is.null(props$batch_var)) batch <- sce[[props$batch_var]] else batch <- NULL
 
 # do sample-wise filtering scrapper-style
@@ -51,13 +51,13 @@ keep <- filterRnaQcMetrics(rna.qc.thresholds, rna.qc.metrics, block = batch)
 obkit::print_message( sprintf("keeping %d / %d cells", sum(keep), length(keep)))
 if(!is.null(batch)) {
   tt <- table(keep, batch)
-  obkit::print_message( sprintf("filtered cells by block (batch): \n%s\n", 
+  obkit::print_message( sprintf("filtered cells by block (batch): \n%s", 
                                 paste0(capture.output(print(tt)), collapse="\n")) )
 }
 
 # do feature-wise filtering
 keep_features <- rowSums(assay(sce[, keep], "counts") > 0) >= args$min_cells
-obkit::print_message( sprintf("keeping %d / %d features (min_cells = %d)\n",
+obkit::print_message( sprintf("keeping %d / %d features (min_cells = %d)",
                               sum(keep_features), length(keep_features), args$min_cells) )
 
 # calculate size factors from the filtered raw counts
@@ -70,7 +70,7 @@ if (!is.finite(mean_library_size) || mean_library_size <= 0) {
 }
 
 size_factor <- library_size / mean_library_size
-obkit::print_message( sprintf("size factor range: [%g, %g]\n", min(size_factor), max(size_factor)) )
+obkit::print_message( sprintf("size factor range: [%g, %g]", min(size_factor), max(size_factor)) )
 
 # write selected cellids
 output_file <- args$outputs[["filtered_cellids"]]
