@@ -19,20 +19,23 @@ p <- add_stage_args(p, "FEAT")     # the stage I/O contract
 p <- add_argument(p, "--backend", type = "character", default = "memory",
                   help = "counts backend: memory (anndataR, in-RAM) or delayed (H5SparseMatrix, out-of-core)")
 p <- add_argument(p, "--number_selected", type = "integer", help = "number of PCs")
-args <- parse_args(p)                    # argparser's own parser
+args <- parse_args_outputs(p)                    # argparser, minus --output id=PATH (api 0.8)
 
 # logging
 cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
+
 cat(sprintf("LOG: command line args\n----------------------------------\n"))
 for (i in 1:length(args)) {
+  if(names(args)[i]=="outputs") next
   cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
+}
+for (i in 1:length(args$outputs)) {
+  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
 }
 cat(sprintf("----------------------------------\n"))
 
 
 main <- function() {
-  dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
-
   mat <- TENxMatrix(args$normalized_h5, group = "matrix")
   # TENxMatrix is already a DelayedArray; "memory" is the coercion, not the read.
   if (args$backend == "memory") mat <- as(mat, "dgCMatrix")
@@ -46,7 +49,7 @@ main <- function() {
   sel_feats <- rownames(mat)[hvgs]
   cat(sprintf("  selected %d features\n", length(sel_feats)))
 
-  out <- file.path(args$output_dir, paste0(args$name, "_normalized_selected.h5"))
+  out <- args$outputs[["normalized_selected_h5"]]
   cat("output_file:", out, "\n")
   # level=0: no gzip. Left at the default NULL, writeTENxMatrix uses
   # getHDF5DumpCompressionLevel() == 6, paid on every write here and again on

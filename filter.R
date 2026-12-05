@@ -15,38 +15,30 @@ suppressPackageStartupMessages({
   library(yaml)
 })
 
-# arg parsing
-source("src/common/cli.R")
-source("src/read_counts.R")
-p <- arg_parser("FILT module")
-p <- add_base_args(p)                    # --output_dir, --name
-p <- add_stage_args(p, "FILT")     # the stage I/O contract
-# your own method params — argparser directly (its add_argument requires `help`):
-p <- add_argument(p, "--backend", type = "character", default = "memory",
-                  help = "counts backend: memory (anndataR, in-RAM) or delayed (H5SparseMatrix, out-of-core)")
-p <- add_argument(p, "--min_cells", type = "integer", default = 5,
-                   help = "minimum number of cells a feature must be detected in to be kept")
-args <- parse_args(p)                    # argparser's own parser
+# arg parsing, using schema
+library(obkit)
+
+ob <- cli_schema("src/common/schema/_base.json") |>
+  cli_schema("src/common/schema/FILT.json") |>
+  cli_params(backend = "character", min_cells = "integer") |>
+  cli_outputs("filtered_cellids", "filtered_featureids",
+              "size_factor_tsv")
+
+args <- cli_parse(ob)
 
 # logging
-cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
-cat(sprintf("LOG: command line args\n----------------------------------\n"))
-for (i in 1:length(args)) {
-  cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
-}
-cat(sprintf("----------------------------------\n"))
+obkit::print_cmdline()
+obkit::print_args(args)
 
-# TODO: throw error when args are not right
-
-# create output dir
-dir.create(args$output_dir, showWarnings = FALSE, recursive = TRUE)
+# source accessory code
+source("src/read_counts.R")
 
 # read input H5AD
 sce <- read_counts(args$rawdata_h5ad, args$backend)
 
 # read input H5AD
 props <- read_yaml(args$properties_info)
-cat(sprintf("LOG: props: \n%s\n", paste0(capture.output(print(props)),collapse="\n")))
+obkit::print_message(sprintf("propertiess: \n%s", paste0(capture.output(print(props)),collapse="\n")))
 if(!is.null(props$batch_var)) batch <- sce[[props$batch_var]] else batch <- NULL
 
 # do sample-wise filtering scrapper-style
@@ -56,16 +48,17 @@ rna.qc.metrics <- computeRnaQcMetrics(assay(sce),
 
 rna.qc.thresholds <- suggestRnaQcThresholds(rna.qc.metrics, block = batch)
 keep <- filterRnaQcMetrics(rna.qc.thresholds, rna.qc.metrics, block = batch)
-cat(sprintf("LOG: keeping %d / %d cells\n", sum(keep), length(keep)))
+obkit::print_message( sprintf("keeping %d / %d cells", sum(keep), length(keep)))
 if(!is.null(batch)) {
   tt <- table(keep, batch)
-  cat(sprintf("LOG: filtered cells by block (batch): \n%s\n", paste0(capture.output(print(tt)), collapse="\n")))
+  obkit::print_message( sprintf("filtered cells by block (batch): \n%s", 
+                                paste0(capture.output(print(tt)), collapse="\n")) )
 }
 
 # do feature-wise filtering
 keep_features <- rowSums(assay(sce[, keep], "counts") > 0) >= args$min_cells
-cat(sprintf("LOG: keeping %d / %d features (min_cells = %d)\n",
-            sum(keep_features), length(keep_features), args$min_cells))
+obkit::print_message( sprintf("keeping %d / %d features (min_cells = %d)",
+                              sum(keep_features), length(keep_features), args$min_cells) )
 
 # calculate size factors from the filtered raw counts
 X_filtered <- assay(sce[keep_features, keep], "counts")
@@ -77,25 +70,25 @@ if (!is.finite(mean_library_size) || mean_library_size <= 0) {
 }
 
 size_factor <- library_size / mean_library_size
-cat(sprintf("LOG: size factor range: [%g, %g]\n", min(size_factor), max(size_factor)))
+obkit::print_message( sprintf("size factor range: [%g, %g]", min(size_factor), max(size_factor)) )
 
 # write selected cellids
-output_file <- file.path(args$output_dir, paste0(args$name, "_cellids.txt.gz"))
+output_file <- args$outputs[["filtered_cellids"]]
 writeLines(colnames(sce)[keep], gzfile(output_file))
 
 # write selected feature ids
-features_output_file <- file.path(args$output_dir, paste0(args$name, "_featureids.txt.gz"))
+features_output_file <- args$outputs[["filtered_featureids"]]
 writeLines(rownames(sce)[keep_features], gzfile(features_output_file))
 
 # write size factors
-size_factor_output_file <- file.path(args$output_dir, paste0(args$name, "_size_factors.tsv"))
+size_factor_output_file <- args$outputs[["size_factor_tsv"]]
 write.table(data.frame(cell_id = colnames(sce)[keep],
                        size_factor = as.numeric(size_factor)),
             file = size_factor_output_file, sep = "\t", quote = FALSE,
             row.names = FALSE)
-
-cat("LOG: cellids output file info\n")
+ 
+obkit::print_message("cellids output file info")
 print(file.info(output_file)[,c("size", "ctime")])
 
-cat("LOG: featureids output file info\n")
+obkit::print_message("featureids output file info")
 print(file.info(features_output_file)[,c("size", "ctime")])
