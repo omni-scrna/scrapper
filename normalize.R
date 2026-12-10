@@ -9,34 +9,22 @@ suppressPackageStartupMessages({
   library(scrapper)
   library(SingleCellExperiment)
   library(anndataR)
+  library(obkit)
 })
 
-# arg parsing
-source("src/common/cli.R")
 source("src/read_counts.R")
-p <- arg_parser("NORM module")
-p <- add_base_args(p)                      # --output_dir, --name
-p <- add_stage_args(p, "NORM")  # the stage I/O contract
-# your own method params — argparser directly (its add_argument requires `help`):
-#p <- add_argument(p, "--param", type = "integer", help = "number of PCs")
-p <- add_argument(p, "--backend", type = "character", default = "memory",
-                  help = "counts backend: memory (anndataR, in-RAM) or delayed (H5SparseMatrix, out-of-core)")
-args <- parse_args_outputs(p)                      # argparser, minus --output id=PATH (api 0.8)
+
+ob <- cli_schema("src/common/schema/NORM.json") |>
+  cli_params(
+    # counts backend: memory (anndataR, in-RAM) or delayed (H5SparseMatrix, out-of-core)
+    backend = cli_param("character", choices = c("memory", "delayed"))
+  ) |>
+  cli_outputs("normalized_h5")
+args <- cli_parse(ob)
 
 # logging
-cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
-
-cat(sprintf("LOG: command line args\n----------------------------------\n"))
-for (i in 1:length(args)) {
-  if(names(args)[i]=="outputs") next
-  cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
-}
-for (i in 1:length(args$outputs)) {
-  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
-}
-cat(sprintf("----------------------------------\n"))
-
-# TODO: throw error when args are not right
+print_cmdline()
+print_args(args)
 
 # read cellids to subset on
 cellids <- readLines(gzfile(args$filtered_cellids))

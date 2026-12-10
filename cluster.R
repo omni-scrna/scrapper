@@ -3,35 +3,26 @@
 suppressPackageStartupMessages({
   library(rhdf5)
   library(scrapper)
+  library(obkit)
 })
 
 # read_neighbors(): load a CSR neighbors graph from a *_neighbors.h5 file.
 source("src/read_neighbors.R")
 
-# arg parsing
-source("src/common/cli.R")
-p <- arg_parser("CLUST module")
-p <- add_base_args(p)                      # --output_dir, --name
-p <- add_stage_args(p, "CLUST")  # the stage I/O contract
-# your own method params — argparser directly (its add_argument requires `help`):
-p <- add_argument(p, "--flavor", type = "character", help = "Clustering algorithm (multilevel|leiden_modularity|leiden_cpm|walktrap)")
-p <- add_argument(p, "--resolution", type = "numeric", help = "Clustering resolution")
-p <- add_argument(p, "--walktrap_steps", type = "integer", help = "Number of random-walk steps (only for walktrap flavor)")
-p <- add_argument(p, "--random_seed", type = "integer", help = "Random seed")
-args <- parse_args_outputs(p)                      # argparser, minus --output id=PATH (api 0.8)
+ob <- cli_schema("src/common/schema/CLUST.json") |>
+  cli_params(
+    flavor         = cli_param("character",
+                               choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
+    resolution     = "numeric",
+    walktrap_steps = "integer",   # only used by walktrap; required anyway (no defaults)
+    random_seed    = "integer"
+  ) |>
+  cli_outputs("clusters_tsv")
+args <- cli_parse(ob)
 
 # logging
-cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
-
-cat(sprintf("LOG: command line args\n----------------------------------\n"))
-for (i in 1:length(args)) {
-  if(names(args)[i]=="outputs") next
-  cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
-}
-for (i in 1:length(args$outputs)) {
-  cat(sprintf("[args$outputs] %s: %s\n", names(args$outputs)[i], args$outputs[[i]]))
-}
-cat(sprintf("----------------------------------\n"))
+print_cmdline()
+print_args(args)
 
 # Reproducibility
 set.seed(args$random_seed)

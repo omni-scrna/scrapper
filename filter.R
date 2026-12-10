@@ -9,18 +9,17 @@ suppressPackageStartupMessages({
   library(scrapper)
   library(SingleCellExperiment)
   library(DelayedArray)
-  library(argparser)
   library(jsonlite)
   library(anndataR)
   library(yaml)
+  library(obkit)
 })
 
-# arg parsing, using schema
-library(obkit)
-
-ob <- cli_schema("src/common/schema/_base.json") |>
-  cli_schema("src/common/schema/FILT.json") |>
-  cli_params(backend = "character", min_cells = "integer") |>
+ob <- cli_schema("src/common/schema/FILT.json") |>
+  cli_params(
+    backend   = cli_param("character", choices = c("memory", "delayed")),
+    min_cells = "integer"
+  ) |>
   cli_outputs("filtered_cellids", "filtered_featureids",
               "size_factor_tsv")
 
