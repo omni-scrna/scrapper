@@ -10,14 +10,14 @@ suppressPackageStartupMessages({
   library(obkit)
 })
 
-ob <- cli_schema("src/common/schema/FEAT.json") |>
+args <- cli_schema("src/common/schema/FEAT.json") |>
   cli_params(
     # matrix backend: memory (dgCMatrix) or delayed (TENxMatrix, out-of-core)
     backend = cli_param("character", choices = c("memory", "delayed")),
     number_selected = "integer"   # number of features to keep
   ) |>
-  cli_outputs("normalized_selected_h5")
-args <- cli_parse(ob)
+  cli_outputs("normalized_selected_h5") |>
+  cli_parse()
 
 # logging
 print_cmdline()

@@ -14,13 +14,13 @@ suppressPackageStartupMessages({
 
 source("src/read_counts.R")
 
-ob <- cli_schema("src/common/schema/NORM.json") |>
+args <- cli_schema("src/common/schema/NORM.json") |>
   cli_params(
     # counts backend: memory (anndataR, in-RAM) or delayed (H5SparseMatrix, out-of-core)
     backend = cli_param("character", choices = c("memory", "delayed"))
   ) |>
-  cli_outputs("normalized_h5")
-args <- cli_parse(ob)
+  cli_outputs("normalized_h5") |>
+  cli_parse()
 
 # logging
 print_cmdline()

@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
 # read_neighbors(): load a CSR neighbors graph from a *_neighbors.h5 file.
 source("src/read_neighbors.R")
 
-ob <- cli_schema("src/common/schema/CLUST.json") |>
+args <- cli_schema("src/common/schema/CLUST.json") |>
   cli_params(
     flavor         = cli_param("character",
                                choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
@@ -17,8 +17,8 @@ ob <- cli_schema("src/common/schema/CLUST.json") |>
     walktrap_steps = "integer",   # only used by walktrap; required anyway (no defaults)
     random_seed    = "integer"
   ) |>
-  cli_outputs("clusters_tsv")
-args <- cli_parse(ob)
+  cli_outputs("clusters_tsv") |>
+  cli_parse()
 
 # logging
 print_cmdline()

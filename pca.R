@@ -12,7 +12,7 @@ suppressPackageStartupMessages({
   library(obkit)
 })
 
-ob <- cli_schema("src/common/schema/PCA.json") |>
+args <- cli_schema("src/common/schema/PCA.json") |>
   cli_params(
     solver       = cli_param("character", choices = c("irlba")),  # libscran ships one PCA
     n_components = "integer",
@@ -21,8 +21,8 @@ ob <- cli_schema("src/common/schema/PCA.json") |>
     # handed to irlba
     dense        = "logical"
   ) |>
-  cli_outputs("embedding_tsv", "loadings_tsv")
-args <- cli_parse(ob)
+  cli_outputs("embedding_tsv", "loadings_tsv") |>
+  cli_parse()
 
 # Thread count: not a method param. ob exports the stage's cores as
 # OMP_NUM_THREADS, which we inherit. scrapper's PCA is a C++ irlba over Eigen
