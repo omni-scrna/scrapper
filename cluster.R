@@ -25,9 +25,14 @@ print_cmdline()
 print_args(args)
 
 # add some assertions
-stopifnot(args$flavor=="walktrap" & !is.null(args$walktrap_steps))
-stopifnot(args$flavor!="walktrap" & !is.null(args$resolution))
-stopifnot(args$flavor!="walktrap" & !is.null(args$random_seed))
+stopifnot(
+  "--walktrap_steps is required for walktrap" =
+    args$flavor != "walktrap" || !is.null(args$walktrap_steps),
+  "--resolution is required for this flavor" =
+    args$flavor == "walktrap" || !is.null(args$resolution),
+  "--random_seed is required for this flavor" =
+    args$flavor == "walktrap" || !is.null(args$random_seed)
+)
 
 # Reproducibility
 set.seed(args$random_seed)
