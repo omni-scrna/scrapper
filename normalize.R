@@ -28,11 +28,11 @@ print_args(args)
 
 # read cellids to subset on
 cellids <- readLines(gzfile(args$filtered_cellids))
-print_message(sprintf("length(cellids) = ", length(cellids), "\n"))
+print_message(sprintf("length(cellids) = %d", length(cellids)))
 
 # read featureids to subset on
 featureids <- readLines(gzfile(args$filtered_featureids))
-print_message(sprintf("length(featureids) = ", length(featureids), "\n"))
+print_message(sprintf("length(featureids) = %d", length(featureids)))
 
 # read H5AD into SCE
 sce <- read_counts(args$rawdata_h5ad, args$backend)

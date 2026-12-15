@@ -36,7 +36,7 @@ sce <- read_counts(args$rawdata_h5ad, args$backend)
 
 # read input H5AD
 props <- read_yaml(args$properties_info)
-print_message(sprintf("propertiess: \n%s", paste0(capture.output(print(props)),collapse="\n")))
+print_message(sprintf("properties: \n%s", paste0(capture.output(print(props)),collapse="\n")))
 if(!is.null(props$batch_var)) batch <- sce[[props$batch_var]] else batch <- NULL
 
 # do sample-wise filtering scrapper-style

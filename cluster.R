@@ -13,12 +13,16 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
   cli_params(
     flavor         = cli_param("character",
                                choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
-    resolution     = "numeric",
-    walktrap_steps = "integer", 
+    resolution     = cli_param("numeric", default = NULL),
+    walktrap_steps = cli_param("integer", default = NULL),
     random_seed    = "integer"
   ) |>
   cli_outputs("clusters_tsv") |>
   cli_parse()
+
+# add some assertions
+stopifnot(args$flavor=="walktrap" & is.null(args$walktrap_steps))
+stopifnot(args$flavor!="walktrap" & is.null(args$resolution))
 
 # logging
 print_cmdline()
