@@ -28,17 +28,15 @@ print_args(args)
 
 # read cellids to subset on
 cellids <- readLines(gzfile(args$filtered_cellids))
-cat("length(cellids):", length(cellids), "\n")
+print_message(sprintf("length(cellids) = ", length(cellids), "\n"))
 
 # read featureids to subset on
 featureids <- readLines(gzfile(args$filtered_featureids))
-cat("length(featureids):", length(featureids), "\n")
+print_message(sprintf("length(featureids) = ", length(featureids), "\n"))
 
 # read H5AD into SCE
 sce <- read_counts(args$rawdata_h5ad, args$backend)
 sce <- sce[featureids,cellids]
-#sce <- normalizeRnaCounts.se(sce)
-#d <- Matrix(logcounts(sce), sparse = TRUE)
 
 # only really valid for 4.5.x
 cnts <- counts(sce)
@@ -51,6 +49,5 @@ output_file <- args$outputs[["normalized_h5"]]
 # every read downstream. These are pipeline intermediates, not artifacts to
 # ship, so disk is the cheap axis to spend.
 writeTENxMatrix(d, output_file, group="matrix", level=0)
-cat(sprintf("wrote: %s\n", output_file))
-file.info(output_file)[,c("size", "ctime")]
+print_message(sprintf("wrote: %s\n", output_file))
 

@@ -15,6 +15,9 @@ suppressPackageStartupMessages({
   library(obkit)
 })
 
+# source accessory code
+source("src/read_counts.R")
+
 args <- cli_schema("src/common/schema/FILT.json") |>
   cli_params(
     backend   = cli_param("character", choices = c("memory", "delayed")),
@@ -27,9 +30,6 @@ args <- cli_schema("src/common/schema/FILT.json") |>
 # logging
 print_cmdline()
 print_args(args)
-
-# source accessory code
-source("src/read_counts.R")
 
 # read input H5AD
 sce <- read_counts(args$rawdata_h5ad, args$backend)

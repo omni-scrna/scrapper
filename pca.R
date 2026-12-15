@@ -38,7 +38,7 @@ run_pca <- function(X, args) {
   # X: gene-by-cell sparse matrix (rows = genes).
   # runPca ignores R's RNG (its Rcpp export is rng=false); the seed it takes is for
   # irlba's initial random vector, so it goes in as an argument, not via set.seed().
-  cat(sprintf("LOG: runPca seed = %d, num.threads = %d\n", args$random_seed, num_threads))
+  print_message(sprintf("runPca seed = %d, num.threads = %d\n", args$random_seed, num_threads))
   pca <- runPca(X, number = args$n_components, seed = args$random_seed,
                 num.threads = num_threads)
   # scrapper::runPca returns components (n_components x n_cells), rotation (n_genes x n_components)
@@ -71,26 +71,26 @@ main <- function() {
   # dense one.
   if (args$dense) {
     m <- as(m, "matrix")
-    cat(sprintf("LOG: dense matrix: %.0f MB\n", as.numeric(object.size(m)) / 1e6))
+    print_message(sprintf("dense matrix: %.0f MB\n", as.numeric(object.size(m)) / 1e6))
   } else {
     m <- as(m, "dgCMatrix")
   }
-  cat(sprintf("  matrix (genes x cells): %d x %d\n", nrow(m), ncol(m)))
+  print_message(sprintf("  matrix (genes x cells): %d x %d\n", nrow(m), ncol(m)))
 
   res <- run_pca(m, args)
-  cat(sprintf("  embedding: %d x %d, loadings: %d x %d\n",
+  print_message(sprintf("  embedding: %d x %d, loadings: %d x %d\n",
     nrow(res$embedding), ncol(res$embedding),
     nrow(res$loadings),  ncol(res$loadings)))
 
   out_embeddings_tsv <- args$outputs[["embedding_tsv"]]
   fwrite(data.frame(cell_id = rownames(res$embedding), res$embedding), out_embeddings_tsv,
     sep = "\t", quote = FALSE, row.names = FALSE)
-  cat(sprintf("  wrote: %s\n", out_embeddings_tsv))
+  print_message(sprintf("  wrote: %s\n", out_embeddings_tsv))
 
   out_loadings_tsv <- args$outputs[["loadings_tsv"]]
   fwrite(data.frame(gene = rownames(res$loadings), res$loadings), out_loadings_tsv,
     sep = "\t", quote = FALSE, row.names = FALSE)
-  cat(sprintf("  wrote: %s\n", out_loadings_tsv))
+  print_message(sprintf("  wrote: %s\n", out_loadings_tsv))
 }
 
 if (sys.nframe() == 0L) {

@@ -14,7 +14,7 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
     flavor         = cli_param("character",
                                choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
     resolution     = "numeric",
-    walktrap_steps = "integer",   # only used by walktrap; required anyway (no defaults)
+    walktrap_steps = "integer", 
     random_seed    = "integer"
   ) |>
   cli_outputs("clusters_tsv") |>
@@ -83,18 +83,13 @@ m_clusters <- data.frame(
   cluster = as.character(clustering_result$membership)
 )
 
-
-cat("Cluster matrix dimensions:\n")
-print(dim(m_clusters))
-cat("\n")
+print_message(sprintf("Cluster matrix dimensions: %d x %d", 
+                      nrow(m_clusters), ncol(m_clusters)))
 
 
 # Save cluster matrix as .tsv
 output_file <- args$outputs[["clusters_tsv"]]
-
-cat("Writing output to:\n")
-cat(output_file, "\n\n")
-
+print_message(sprintf("Writing output to: %s.", output_file))
 write.table(
   m_clusters,
   file = output_file,
@@ -103,4 +98,3 @@ write.table(
   row.names = FALSE
 )
 
-print(file.info(output_file)[, c("size", "ctime")])
