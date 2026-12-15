@@ -15,7 +15,7 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
                                choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
     resolution     = cli_param("numeric", default = NULL),
     walktrap_steps = cli_param("integer", default = NULL),
-    random_seed    = "integer"
+    random_seed    = cli_param("integer", default = NULL)
   ) |>
   cli_outputs("clusters_tsv") |>
   cli_parse()
@@ -27,6 +27,7 @@ print_args(args)
 # add some assertions
 stopifnot(args$flavor=="walktrap" & !is.null(args$walktrap_steps))
 stopifnot(args$flavor!="walktrap" & !is.null(args$resolution))
+stopifnot(args$flavor!="walktrap" & !is.null(args$random_seed))
 
 # Reproducibility
 set.seed(args$random_seed)

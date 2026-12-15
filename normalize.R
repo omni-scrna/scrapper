@@ -38,7 +38,7 @@ print_message(sprintf("length(featureids) = %d", length(featureids)))
 sce <- read_counts(args$rawdata_h5ad, args$backend)
 sce <- sce[featureids,cellids]
 
-# only really valid for 4.5.x
+# valid for scrapper >= R 4.5.x
 cnts <- counts(sce)
 d <- normalizeCounts(cnts, centerSizeFactors(colSums(cnts)))
 
@@ -49,5 +49,5 @@ output_file <- args$outputs[["normalized_h5"]]
 # every read downstream. These are pipeline intermediates, not artifacts to
 # ship, so disk is the cheap axis to spend.
 writeTENxMatrix(d, output_file, group="matrix", level=0)
-print_message(sprintf("wrote: %s\n", output_file))
+print_message(sprintf("wrote: %s", output_file))
 

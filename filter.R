@@ -9,7 +9,6 @@ suppressPackageStartupMessages({
   library(scrapper)
   library(SingleCellExperiment)
   library(DelayedArray)
-  library(jsonlite)
   library(anndataR)
   library(yaml)
   library(obkit)
@@ -34,7 +33,7 @@ print_args(args)
 # read input H5AD
 sce <- read_counts(args$rawdata_h5ad, args$backend)
 
-# read input H5AD
+# read properties YAML
 props <- read_yaml(args$properties_info)
 print_message(sprintf("properties: \n%s", paste0(capture.output(print(props)),collapse="\n")))
 if(!is.null(props$batch_var)) batch <- sce[[props$batch_var]] else batch <- NULL
