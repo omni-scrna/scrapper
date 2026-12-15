@@ -20,13 +20,13 @@ args <- cli_schema("src/common/schema/CLUST.json") |>
   cli_outputs("clusters_tsv") |>
   cli_parse()
 
-# add some assertions
-stopifnot(args$flavor=="walktrap" & is.null(args$walktrap_steps))
-stopifnot(args$flavor!="walktrap" & is.null(args$resolution))
-
 # logging
 print_cmdline()
 print_args(args)
+
+# add some assertions
+stopifnot(args$flavor=="walktrap" & !is.null(args$walktrap_steps))
+stopifnot(args$flavor!="walktrap" & !is.null(args$resolution))
 
 # Reproducibility
 set.seed(args$random_seed)
