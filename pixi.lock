@@ -2,13 +2,13 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: osx-arm64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __osx=13.0
   - __archspec=0=m1
 environments:
@@ -173,6 +173,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/r-withr-3.0.3-r45hc72bb7e_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026c-h151e31d_0.conda
+      - conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
       osx-arm64:
       - conda: https://conda.anaconda.org/bioconda/noarch/bioconductor-anndatar-1.0.2-r45hdfd78af_0.conda
       - conda: https://conda.anaconda.org/bioconda/noarch/bioconductor-assorthead-1.4.0-r45hdfd78af_0.conda
@@ -335,6 +336,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tktable-2.10-h74c22ad_10.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
+      - conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
       - conda: https://prefix.dev/almost-conductor/osx-arm64/bioconductor-rigraphlib-1.2.0-h60d57d3_0.conda
       - conda: https://prefix.dev/almost-conductor/osx-arm64/bioconductor-scrapper-1.4.0-h60d57d3_0.conda
   dev:
@@ -4674,6 +4676,18 @@ packages:
     - zstd >=1.5.7,<1.6.0a0
   size: 433687
   timestamp: 1786599629846
+- conda: https://prefix.dev/almost-conductor/noarch/r-obkit-0.2.0-h4616a5c_0.conda
+  sha256: 018d2ef1af3da9d67bd244ca0e785b19f6e49127cc27bc4f174ebc3fbcc4e8cc
+  md5: 22f963f7a44590e847be2944c4b0ec02
+  depends:
+  - r-base >=4.0
+  - r-jsonlite
+  - r-argparser
+  - r-base >=4.5,<4.6.0a0
+  license: MIT
+  run_exports: {}
+  size: 53891
+  timestamp: 1796741651263
 - conda: https://prefix.dev/almost-conductor/osx-arm64/bioconductor-rigraphlib-1.2.0-h60d57d3_0.conda
   sha256: b9cd9cb77ace93b202ca9cf1e5394548bc6fb7bc43875c7a5bdab23e0fe65ca2
   md5: 219e1d92cee7a694a9f843a928f45f21

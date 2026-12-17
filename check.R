@@ -4,7 +4,7 @@ suppressPackageStartupMessages({
   library(rhdf5)
   library(DelayedArray)
   library(Matrix)
-  library(optparse)
+  library(obkit)
   library(yaml)
   library(data.table)
 })

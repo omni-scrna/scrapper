@@ -3,35 +3,39 @@
 suppressPackageStartupMessages({
   library(rhdf5)
   library(scrapper)
+  library(obkit)
 })
 
 # read_neighbors(): load a CSR neighbors graph from a *_neighbors.h5 file.
 source("src/read_neighbors.R")
 
-# arg parsing
-source("src/common/cli.R")
-p <- arg_parser("CLUST module")
-p <- add_base_args(p)                      # --output_dir, --name
-p <- add_stage_args(p, "CLUST")  # the stage I/O contract
-# your own method params — argparser directly (its add_argument requires `help`):
-p <- add_argument(p, "--flavor", type = "character", help = "Clustering algorithm (multilevel|leiden_modularity|leiden_cpm|walktrap)")
-p <- add_argument(p, "--resolution", type = "numeric", help = "Clustering resolution")
-p <- add_argument(p, "--walktrap_steps", type = "integer", help = "Number of random-walk steps (only for walktrap flavor)")
-p <- add_argument(p, "--random_seed", type = "integer", help = "Random seed")
-args <- parse_args(p)                      # argparser's own parser
+args <- cli_schema("src/common/schema/CLUST.json") |>
+  cli_params(
+    flavor         = cli_param("character",
+                               choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
+    resolution     = cli_param("numeric", default = NULL),
+    walktrap_steps = cli_param("integer", default = NULL),
+    random_seed    = cli_param("integer", default = NULL)
+  ) |>
+  cli_outputs("clusters_tsv") |>
+  cli_parse()
 
 # logging
-cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
-cat(sprintf("LOG: command line args\n----------------------------------\n"))
-for (i in 1:length(args)) {
-  cat(sprintf("  %s: %s\n", names(args)[i], args[[i]]))
-}
-cat(sprintf("----------------------------------\n"))
+print_cmdline()
+print_args(args)
 
+# add some assertions
+stopifnot(
+  "--walktrap_steps is required for walktrap" =
+    args$flavor != "walktrap" || !is.null(args$walktrap_steps),
+  "--resolution is required for this flavor" =
+    args$flavor == "walktrap" || !is.null(args$resolution),
+  "--random_seed is required for this flavor" =
+    args$flavor == "walktrap" || !is.null(args$random_seed)
+)
 
 # Reproducibility
 set.seed(args$random_seed)
-
 
 # Load neighbors graph
 neighbors <- read_neighbors(args$neighbors_h5, group = "connectivities")
@@ -89,21 +93,13 @@ m_clusters <- data.frame(
   cluster = as.character(clustering_result$membership)
 )
 
-
-cat("Cluster matrix dimensions:\n")
-print(dim(m_clusters))
-cat("\n")
+print_message(sprintf("Cluster matrix dimensions: %d x %d", 
+                      nrow(m_clusters), ncol(m_clusters)))
 
 
 # Save cluster matrix as .tsv
-output_file <- file.path(
-  args$output_dir,
-  paste0(args$name, "_clusters.tsv")
-)
-
-cat("Writing output to:\n")
-cat(output_file, "\n\n")
-
+output_file <- args$outputs[["clusters_tsv"]]
+print_message(sprintf("Writing output to: %s.", output_file))
 write.table(
   m_clusters,
   file = output_file,
@@ -112,4 +108,3 @@ write.table(
   row.names = FALSE
 )
 
-print(file.info(output_file)[, c("size", "ctime")])

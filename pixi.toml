@@ -19,7 +19,7 @@ bioconductor-singlecellexperiment = "*"
 bioconductor-anndatar = "*"
 r-matrix = "*"
 r-yaml = "*"
-r-argparser = "*"
+r-obkit = ">=0.2.0,<0.3"
 r-jsonlite = "*"
 "r-data.table" = "*"
 
