@@ -9,10 +9,17 @@ suppressPackageStartupMessages({
 # read_neighbors(): load a CSR neighbors graph from a *_neighbors.h5 file.
 source("src/read_neighbors.R")
 
+# --flavor is the algorithm: leiden, louvain (igraph's "multilevel") or walktrap.
+# --objective is the quality function Leiden optimizes, with the same values and
+# meaning as scanpy's --objective: modularity (with resolution) or cpm.
+# Leiden takes --objective, --resolution and --random_seed; louvain takes
+# --resolution and --random_seed; walktrap takes only --walktrap_steps.
 args <- cli_schema("src/common/schema/CLUST.json") |>
   cli_params(
     flavor         = cli_param("character",
-                               choices = c("multilevel", "leiden_modularity", "leiden_cpm", "walktrap")),
+                               choices = c("leiden", "louvain", "walktrap")),
+    objective      = cli_param("character", default = NULL,
+                               choices = c("modularity", "cpm")),
     resolution     = cli_param("numeric", default = NULL),
     walktrap_steps = cli_param("integer", default = NULL),
     random_seed    = cli_param("integer", default = NULL)
@@ -26,6 +33,8 @@ print_args(args)
 
 # add some assertions
 stopifnot(
+  "--objective is required for leiden" =
+    args$flavor != "leiden" || !is.null(args$objective),
   "--walktrap_steps is required for walktrap" =
     args$flavor != "walktrap" || !is.null(args$walktrap_steps),
   "--resolution is required for this flavor" =
@@ -45,7 +54,7 @@ cell_id <- neighbors$cell_ids
 
 
 # Run clustering
-if (args$flavor == "multilevel") {
+if (args$flavor == "louvain") {
   
   clustering_result <- scrapper::clusterGraph(
     neighbors_graph,
@@ -54,25 +63,15 @@ if (args$flavor == "multilevel") {
     seed = args$random_seed
   )
   
-} else if (args$flavor == "leiden_modularity") {
+} else if (args$flavor == "leiden") {
   
   clustering_result <- scrapper::clusterGraph(
     neighbors_graph,
     method = "leiden",
     leiden.resolution = args$resolution,
-    leiden.objective = "modularity",
+    leiden.objective = args$objective,
     seed = args$random_seed
   )
-  
-}  else if (args$flavor == "leiden_cpm") {
-    
-    clustering_result <- scrapper::clusterGraph(
-      neighbors_graph,
-      method = "leiden",
-      leiden.resolution = args$resolution,
-      leiden.objective = "cpm",
-      seed = args$random_seed
-    )
   
 } else if (args$flavor == "walktrap") {
   
